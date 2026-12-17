@@ -1,3 +1,4 @@
+# Harness DevSecOps Workshop with Spring Boot Sample App
 ## Lab pre-read
 
 ### Changing project
