@@ -91,14 +91,14 @@ In this lab, you will set up a CI pipeline that runs source code tests, builds t
 1. In the Harness UI, navigate to **Projects** from the left-hand menu and select your assigned project.
 2. Use the [Switch Harness Modules](#switch-harness-modules) pre-read instructions to enable the **Unified View**.
 
-![Harness Unified View](https://lh7-us.googleusercontent.com/docsz/AD_4nXfhuMykMsIHl-7FjliWssHc0uwRpdLdrnq7GkGAI0g6UBZM69F1zpQ8ZA8N_vMqjpoGFYFR_weJk7OtOGGa2bksIaS6BlktwytmuJ1THM3e8O6tDT18HYWwFyGUye8ubsrHBChI8ORrCQ88JcKWpLjQ0DsXDS0NSZrkfZ4RUQ?key=cRG2cvp_PHVW0KG2Gq6Y_A)
+> **Screenshot placeholder:** Harness Unified View with **Pipelines** selected.
 
 3. From the left-hand menu, select **Pipelines**.
 4. Click **+ Create a Pipeline**, enter the following values, then click **Start**.
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `workshop` | |
+| Name | <pre>`workshop`</pre> | |
 | How do you want to set up your pipeline? | Inline | Harness, rather than Git, will be the source of truth for the pipeline. |
 
 #### Step 2: Add a Build Stage
@@ -108,9 +108,9 @@ In this lab, you will set up a CI pipeline that runs source code tests, builds t
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Stage Name | `Build` | |
+| Stage Name | <pre>`Build`</pre> | |
 | Clone Codebase | Enabled | |
-| Repository Name | `harness-devsecops` | |
+| Repository Name | <pre>`harness-devsecops`</pre> | |
 
 #### Step 3: Configure Infrastructure
 
@@ -132,8 +132,8 @@ Navigate to the **Execution** tab and add the following steps.
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `Run Tests With Intelligence` | |
-| Command | `pip install pytest & cd ./python-tests` | The GitHub repository is a monorepo with applications and configuration in the same repository, so navigate to the application subfolder. |
+| Name | <pre>`Run Tests With Intelligence`</pre> | |
+| Command | <pre>`pip install pytest & cd ./python-tests`</pre> | The GitHub repository is a monorepo with applications and configuration in the same repository, so navigate to the application subfolder. |
 
 3. Click **Apply Changes**.
 
@@ -144,7 +144,7 @@ Navigate to the **Execution** tab and add the following steps.
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `Compile` | |
+| Name | <pre>`Compile`</pre> | |
 
 3. Click **Apply Changes**.
 
@@ -156,13 +156,13 @@ Navigate to the **Execution** tab and add the following steps.
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `Push to DockerHub` | |
+| Name | <pre>`Push to DockerHub`</pre> | |
 | Docker Connector | dockerhub | Third Party Artifact Registry |
-| Docker Repository | `nikpap/harness-workshop` | |
-| Tags | `<+variable.username>-<+pipeline.sequenceId>` | Click the pin, select **Expression**, and paste the value. |
+| Docker Repository | <pre>`nikpap/harness-workshop`</pre> | |
+| Tags | <pre>`<+variable.username>-<+pipeline.sequenceId>`</pre> | Click the pin, select **Expression**, and paste the value. |
 | **Optional Configuration** | | |
-| Dockerfile | `/harness/frontend-app/harness-webapp/Dockerfile` | The location of the Dockerfile used to build the application. |
-| Context | `/harness/frontend-app/harness-webapp` | The location from which to run the instructions in the Dockerfile. |
+| Dockerfile | <pre>`/harness/frontend-app/harness-webapp/Dockerfile`</pre> | The location of the Dockerfile used to build the application. |
+| Context | <pre>`/harness/frontend-app/harness-webapp`</pre> | The location from which to run the instructions in the Dockerfile. |
 
 4. Click **Apply Changes**.
 
@@ -173,7 +173,7 @@ Navigate to the **Execution** tab and add the following steps.
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Branch Name | `main` | Prepopulated |
+| Branch Name | <pre>`main`</pre> | Prepopulated |
 
 > [!WARNING]
 > The policy engine rejects the pipeline execution. Continue to [LES-2 — Lab 2: DevSecOps](#les-2) to create a compliant pipeline.
@@ -197,7 +197,7 @@ Navigate to the **Execution** tab and add the following steps.
 
 In this lab, the security team has implemented orchestration of **Fortify** and **OWASP** scans in reusable templates. Policies enforce the inclusion of these templates in all pipelines, ensuring security scans are always executed before deployment.
 
-![Security scanning in the pipeline](https://lh7-us.googleusercontent.com/docsz/AD_4nXcLr5TGcKRWOjVgB_sCAHHEeLPyd6EBdnkt2-mq_imTkZbQMEwJD03Q1wZyhWqHxoCNIIYWJWlRbnZrvZn2pPYIwTzXlOGdhMDEgn-J2JnK7lVastmfpdwTqDHXjpP0DK3TgU1gM-Ec_0iZLicWV7KpgW2FdXUCcAtraDGaEz8hI3dpWGLXkg?key=cRG2cvp_PHVW0KG2Gq6Y_A)
+> **Screenshot placeholder:** Build pipeline with the Fortify and OWASP security scanning steps.
 
 ### Walkthrough
 
@@ -206,13 +206,13 @@ In this lab, the security team has implemented orchestration of **Fortify** and 
 1. In the existing pipeline, within the **Build** stage, **before** the **Push to DockerHub** step, click the **+** icon to add a new step.
 2. Select **Use Template**.
 
-![Adding a pipeline template](https://lh7-us.googleusercontent.com/docsz/AD_4nXeC5rTVxlk7DeZeU_cINwcKo6Nf2wVW9brQ9MiCEfppJwmU-uH3QcNZ53qTxhur57KeySksoDBg9EqjhgKOgAEDKon6iNz9cFxozBe9VZssV-t77VNo6t1zPUvm6e2NOZJDKncxd9c2GM4HE-h-L4cIOl4u6Uqx_azoKchMdg?key=cRG2cvp_PHVW0KG2Gq6Y_A)
+> **Screenshot placeholder:** Selecting **Use Template** when adding a pipeline step.
 
 3. Select **DevX Fortify Scan** and configure the following value.
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `Fortify` | |
+| Name | <pre>`Fortify`</pre> | |
 
 4. Click **Apply Changes**.
 
@@ -224,7 +224,7 @@ In this lab, the security team has implemented orchestration of **Fortify** and 
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `OWASP` | |
+| Name | <pre>`OWASP`</pre> | |
 
 4. Click **Apply Changes**.
 
@@ -234,7 +234,7 @@ In this lab, the security team has implemented orchestration of **Fortify** and 
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Branch Name | `main` | |
+| Branch Name | <pre>`main`</pre> | |
 
 2. After the **Build and Push** stage is complete, navigate to the **Vulnerabilities** tab to see the deduplicated, normalized, and prioritized list of vulnerabilities discovered across your scanners.
 
@@ -294,7 +294,7 @@ In this lab, you will extend the existing pipeline to take the artifact built in
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Stage Name | `frontend` | |
+| Stage Name | <pre>`frontend`</pre> | |
 | Deployment Type | Kubernetes | |
 
 #### Step 2: Configure the Service
@@ -303,22 +303,22 @@ In this lab, you will extend the existing pipeline to take the artifact built in
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `frontend` | |
+| Name | <pre>`frontend`</pre> | |
 | Deployment Type | Kubernetes | |
 | **Add Manifest** | | |
 | Manifest Type | K8s Manifest | |
 | K8s Manifest Store | Code | |
-| Manifest Identifier | `templates` | |
-| Repository | `harness-devsecops` | |
-| Branch | `main` | |
-| File/Folder Path | `harness-deploy/frontend/manifests` | |
-| Values.yaml | `harness-deploy/frontend/values.yaml` | |
+| Manifest Identifier | <pre>`templates`</pre> | |
+| Repository | <pre>`harness-devsecops`</pre> | |
+| Branch | <pre>`main`</pre> | |
+| File/Folder Path | <pre>`harness-deploy/frontend/manifests`</pre> | |
+| Values.yaml | <pre>`harness-deploy/frontend/values.yaml`</pre> | |
 | **Add Artifact Source** | | |
 | Artifact Repository Type | Docker Registry | |
 | Docker Registry Connector | dockerhub | |
-| Artifact Source Identifier | `frontend` | |
-| Image Path | `nikpap/harness-workshop` | |
-| Tag | `<+variable.username>-<+pipeline.sequenceId>` | Select the value, click the pin, select **Expression**, and paste the value. |
+| Artifact Source Identifier | <pre>`frontend`</pre> | |
+| Image Path | <pre>`nikpap/harness-workshop`</pre> | |
+| Tag | <pre>`<+variable.username>-<+pipeline.sequenceId>`</pre> | Select the value, click the pin, select **Expression**, and paste the value. |
 
 2. Click **Save** to close the service window, then click **Continue**.
 
@@ -331,14 +331,14 @@ The target infrastructure has been pre-created. The application will be deployed
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `prod` | Make sure to select the environment and infrastructure definition. |
+| Name | <pre>`prod`</pre> | Make sure to select the environment and infrastructure definition. |
 
 3. Click **- Select -** in the **Specify Infrastructure** input box.
 4. From the dropdown, select **k8s**.
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `k8s` | |
+| Name | <pre>`k8s`</pre> | |
 
 5. Click **Continue**.
 
@@ -355,7 +355,7 @@ The frontend is a static application, so no canary deployment is needed.
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Branch Name | `main` | |
+| Branch Name | <pre>`main`</pre> | |
 
 ### Value Callouts
 
@@ -392,7 +392,7 @@ In this lab, you will add a backend deployment stage using a canary deployment s
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Stage Name | `backend` | |
+| Stage Name | <pre>`backend`</pre> | |
 | Deployment Type | Kubernetes | |
 
 #### Step 2: Configure the Service
@@ -402,7 +402,7 @@ In this lab, you will add a backend deployment stage using a canary deployment s
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `backend` | |
+| Name | <pre>`backend`</pre> | |
 
 3. Click **Apply Selected**, then click **Continue**.
 
@@ -421,7 +421,7 @@ The target infrastructure has been pre-created and was used in the previous stag
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `Approval` | |
+| Name | <pre>`Approval`</pre> | |
 | User Groups | All Project Users | Select the project to see the **All Project Users** option. |
 
 3. Click **Apply Changes**.
@@ -432,7 +432,7 @@ The target infrastructure has been pre-created and was used in the previous stag
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Branch Name | `main` | |
+| Branch Name | <pre>`main`</pre> | |
 
 2. While the canary deployment is waiting for approval, navigate to the web page and use the **Check Release** button to see if you can spot the canary.
 3. From the left-hand menu, navigate to **Project Settings**.
@@ -441,7 +441,7 @@ The target infrastructure has been pre-created and was used in the previous stag
 
 <img width="1692" height="302" alt="The lab_endpoint project variable" src="https://github.com/user-attachments/assets/5a215845-eadc-479d-9c81-5185bf039243" />
 
-![Canary release in the sample application](https://lh7-us.googleusercontent.com/docsz/AD_4nXfmb1N3lAe0EOnEun9neU9y3ilqy3HbxfnWfUMzF3FsykslwgQfU_W4pE0wlt5kYSp6_mTs7cVP0anhJ7uvtsytal2qX3ZEq3vvOT3DOBUzE9SZ3rpwkAHP6e_ExdRbo5VmN2kpxdFlp6u8iGaKwhW_uyAohEmJurkjmEB2Ww?key=cRG2cvp_PHVW0KG2Gq6Y_A)
+> **Screenshot placeholder:** Sample application showing the canary release after selecting **Check Release**.
 
 #### Step 6: Replace Manual Approval with Continuous Verification
 
@@ -452,7 +452,7 @@ The target infrastructure has been pre-created and was used in the previous stag
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `Verify` | |
+| Name | <pre>`Verify`</pre> | |
 | Continuous Verification Type | Canary | |
 | Duration | 15 min | |
 
@@ -460,7 +460,7 @@ The target infrastructure has been pre-created and was used in the previous stag
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Branch Name | `main` | |
+| Branch Name | <pre>`main`</pre> | |
 
 ### Value Callouts
 
@@ -509,9 +509,9 @@ In this lab, you will validate canary deployments by observing traffic distribut
 2. Validate the outcome of the verification step.
 3. Observe how Harness automatically evaluates metrics during the canary phase.
 
-![Pipeline verification results](https://lh7-us.googleusercontent.com/docsz/AD_4nXdbAmEJ5zQPsKlw_nEknWvYo97pm5eWCXr6vU8-GgIL0ulAOSH9N07PoEcVSknARVQo7Tgj1s31VHqR1I3hu2dMIO1rIX5HHcmTPXoQPoyo8CPv13OhnJN5WVcZqSwUXzdDHmm3PxUnhtpGVl0PAMJ_1wnuodvUbVPBOdnGKQ?key=cRG2cvp_PHVW0KG2Gq6Y_A)
+> **Screenshot placeholder:** Pipeline execution showing the outcome of the verification step.
 
-![Canary verification metrics](https://lh7-us.googleusercontent.com/docsz/AD_4nXf-5oWX9OfvdmEb9MBm2_h2KKAa_QwmiJoM0fiKrTuxAr6GR4wxeulSlk48gyBK3dykrtIslDSkxpiGytrxH0JaxaQ4ZgTYxbmc8OenAH3nhGCvvOAxkWVjVBp1TRg_qQQi9z8OrNPK4udPtNL1LIyym6Ch5IMzrulFOcXhOQ?key=cRG2cvp_PHVW0KG2Gq6Y_A)
+> **Screenshot placeholder:** Metrics evaluated by Harness during canary verification.
 
 ### Bonus Activities
 
@@ -562,7 +562,7 @@ In this lab, you will create and apply policies as code to enable governance and
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Policy Name | `Production Approvals` | |
+| Policy Name | <pre>`Production Approvals`</pre> | |
 
 5. Click **Apply**.
 6. From the suggested list, select **Pipeline - Approval** and click **Use This Sample**.
@@ -576,7 +576,7 @@ In this lab, you will create and apply policies as code to enable governance and
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Policy Set Name | `Production Policies` | |
+| Policy Set Name | <pre>`Production Policies`</pre> | |
 | Entity Type | Pipeline | |
 | Trigger Event | On Run | |
 | Failure Strategy | Error & exit | |
@@ -604,7 +604,7 @@ In this lab, you will create and apply policies as code to enable governance and
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Step Name | `Approval` | |
+| Step Name | <pre>`Approval`</pre> | |
 | Type of Approval | Harness Approval | |
 | User Groups | All Project Users | |
 
@@ -653,7 +653,7 @@ In this exercise, you will create an advanced policy that blocks deployments whe
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `Runtime OWASP CVEs` | |
+| Name | <pre>`Runtime OWASP CVEs`</pre> | |
 
 5. Click **Apply**.
 6. Set the REGO policy to the following and click **Save**.
@@ -672,7 +672,7 @@ deny[sprintf("Node OSS Can't contain any critical vulnerability '%d'", [input.NO
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `Criticals Not Allowed` | |
+| Name | <pre>`Criticals Not Allowed`</pre> | |
 | Entity Type | Custom | |
 | Event Evaluation | On Step | |
 | Policy to Evaluate | Runtime OWASP CVEs | |
@@ -686,17 +686,17 @@ deny[sprintf("Node OSS Can't contain any critical vulnerability '%d'", [input.NO
 1. Open your pipeline.
 2. Go to a previous execution and copy the **CRITICAL** output variable from the OWASP step.
 
-![Copying the CRITICAL output variable](https://lh7-us.googleusercontent.com/docsz/AD_4nXfYQ7ba5Q_cQ9xy2AFVZ5Mt0iZPYbyQDmBonp0pBQA13Z_IUeYdK8gRSbddtf_V3bSRfbhKWDbRSUVJTx3BTCc_VmwLIWyWLkdh89nLh0sEBA6fqQxTy0NADZ0YPZwCirNycRVGUQACdItaBotovPs5Hg6CmRpQHk5ysgV6RUlhSbIbkNxmHAo?key=cRG2cvp_PHVW0KG2Gq6Y_A)
+> **Screenshot placeholder:** Copying the **CRITICAL** output variable from an OWASP step execution.
 
 3. Select the **frontend** stage.
 4. Before the **Rollout Deployment** Step Group, add a **Policy** step with the following values.
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | `Policy - No Critical CVEs` | |
+| Name | <pre>`Policy - No Critical CVEs`</pre> | |
 | Entity Type | Custom | |
 | Policy Set | Criticals Not Allowed | Make sure to select the **Project** tab. |
-| Payload | `{"NODE_OSS_CRITICAL_COUNT": <variable>}` | Set the field type to **Expression**, then replace `<variable>` with the OWASP output variable CRITICAL path. |
+| Payload | <pre>`{"NODE_OSS_CRITICAL_COUNT": <variable>}`</pre> | Set the field type to **Expression**, then replace `<variable>` with the OWASP output variable CRITICAL path. |
 
 5. Click **Apply Changes**.
 
