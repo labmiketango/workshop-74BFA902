@@ -1,4 +1,38 @@
 # Harness DevSecOps Workshop with Spring Boot Sample App
+
+## Workshop Agenda
+
+| Lesson | Session | Format | Objectives |
+| :--- | :--- | :--- | :--- |
+| LES-0 | Harness Fundamentals | Slide deck | Foundations for all objectives |
+| LES-1 | Lab 1: Build | Standard lab | OBJ-1 |
+| LES-2 | Lab 2: DevSecOps | Standard lab | OBJ-2 |
+| LES-3 | Lab 3: Build the Spring Boot Sample Application from GitLab | Custom lab | OBJ-1 |
+| LES-4 | Lab 4: Continuous Deploy - Frontend | Standard lab | OBJ-3 |
+| LES-5 | Lab 5: Continuous Deploy - Backend | Standard lab | OBJ-4 |
+| LES-6 | Lab 6: Validate Release | Standard lab | OBJ-4 |
+| LES-7 | Lab 7: Governance / Policy as Code | Custom lab | Quality and compliance gates |
+| LES-8 | Lab 8: SBOM Generation and Enforcement | Custom lab | OBJ-5, OBJ-6 |
+| LES-9 | Lab 9: Analyze Development Metrics in Harness | Custom lab | Development metrics |
+| LES-10 | Lab 10: Integrate the Vulnerability Remediation Agent into the SDLC | Custom lab | Vulnerability remediation |
+| LES-11 | Lab 11: Integrate Code Reviews and Quality Gates into the SDLC | Custom lab | Code reviews and quality gates |
+
+---
+
+## LES-0: Harness Fundamentals (Slide Deck)
+
+This instructor-led session introduces the Harness platform and the foundational concepts used throughout the workshop:
+
+- Harness platform
+- Harness Delegate
+- Accounts, organizations, and projects
+- Connectors
+- Secrets
+
+> **Slide deck placeholder:** Add the Harness Fundamentals slide deck or a link to the presentation.
+
+---
+
 ## Lab pre-read
 
 ### Changing project
@@ -19,7 +53,7 @@ In order to switch modules:
 <img width="362" height="193" alt="image" src="https://github.com/user-attachments/assets/2d953dd9-b370-4308-9504-a9bf13f7fb9a" />
 
 
-## Lab 1: Build
+## LES-1 — Lab 1: Build (Standard Lab)
 
 ## Key Outcomes
 - Configure a basic CI pipeline  
@@ -135,7 +169,7 @@ Navigate to the **Execution** tab and add the following steps:
 
 
 
-## Lab 2: DevSecOps
+## LES-2 — Lab 2: DevSecOps (Standard Lab)
 
 ## Key Outcomes
 - Understand how governance plays a role in the path to production  
@@ -204,7 +238,23 @@ In this lab, the security team has implemented orchestration of **Fortify** and 
 | **Unified View** | All vulnerabilities are deduplicated and prioritized in a single dashboard. |
 
 
-## Lab 3: Continuous Deploy - Frontend
+## LES-3 — Lab 3: Build the Spring Boot Sample Application from GitLab (Custom Lab)
+
+**Objective:** OBJ-1
+
+## Overview
+In this lab, the user builds the Spring Boot sample application from its GitLab source repository using a Harness CI pipeline.
+
+---
+
+## Walkthrough
+
+### Step 1: Build the Spring Boot Sample Application from GitLab
+> **Placeholder:** Add the detailed steps for connecting to GitLab, configuring the Spring Boot build, running tests, and publishing the application artifact.
+
+---
+
+## LES-4 — Lab 4: Continuous Deploy - Frontend (Standard Lab)
 
 ## Key Outcomes
 - Extend pipelines with deployment stages  
@@ -307,7 +357,7 @@ The target infrastructure has been pre-created. The application will be deployed
 | **Environment Reusability** | Environments and infrastructure can be reused across multiple services. |
 
 
-## Lab 4: Continuous Deploy - Backend
+## LES-5 — Lab 5: Continuous Deploy - Backend (Standard Lab)
 
 ## Key Outcomes
 - Utilize complex deployment strategies to reduce blast radius  
@@ -419,7 +469,7 @@ The target infrastructure has been pre-created and was used in the previous stag
 | **Environment Propagation** | Reusing environments across stages reduces configuration duplication. |
 
 
-## Lab 5: Validate Release
+## LES-6 — Lab 6: Validate Release (Standard Lab)
 
 ## Key Outcomes
 - Identify traffic differences between normal and canary instances  
@@ -469,21 +519,27 @@ In this lab, the user validates canary deployments by observing traffic distribu
 | **Automated Validation** | Harness validates deployments automatically, reducing manual testing. |
 | **Traffic Shaping** | Canary deployments allow controlled traffic distribution for risk mitigation. |
 
-## Lab 6: Governance / Policy as Code
+## LES-7 — Lab 7: Governance / Policy as Code (Custom Lab)
 
 ## Key Outcomes
+- Implement quality and compliance gates in the pipeline
 - Create policies that evaluate when editing pipelines  
 - Create policies that evaluate during pipeline execution  
 - Test policy enforcement  
 
 ## Overview
-In this lab, the user creates and applies policies as code to enable governance and promote self-service. Policies ensure that critical steps like approvals are always included in production pipelines.
+In this lab, the user creates and applies policies as code to enable governance and promote self-service. Quality and compliance gates ensure that production pipelines meet organizational requirements.
 
 ---
 
 ## Walkthrough
 
-### Step 1: Create a Policy to Require Approvals
+### Step 1: Implement Quality and Compliance Gates
+> **Placeholder:** Add the detailed steps for implementing and validating quality and compliance gates in the pipeline.
+
+---
+
+### Step 2: Create a Policy to Require Approvals
 1. From the secondary menu, select **Project Settings**
 2. Under Security & Governance Select **Policies**
 3. Click **New Policy**
@@ -519,14 +575,14 @@ Set the values according to the table below and confirm
 
 ---
 
-### Step 2: Test the Policy
+### Step 3: Test the Policy
 1. Open your pipeline
 2. Try to run the pipeline and note the failure due to lack of an approval stage
 3. Click **Save** and note the failure due to lack of an approval stage
 
 ---
 
-### Step 3: Add Approval Steps to Satisfy Policy
+### Step 4: Add Approval Steps to Satisfy Policy
 **Frontend Stage**
 1. Open the pipeline in edit mode and navigate to the **frontend** stage
 2. Before the rolling deployment step, add a **Harness Approval** step
@@ -556,7 +612,9 @@ Set the values according to the table below and confirm
 | **Scalable Compliance** | Teams can move fast while meeting security and audit requirements at scale. |
 
 
-## Lab 7: Governance / Policy as Code (Advanced)
+## Optional Advanced Exercise: Block Critical CVEs
+
+This exercise extends **LES-7 — Lab 7** with runtime enforcement based on vulnerability scan results.
 
 ## Key Outcomes
 - Block critical CVEs from reaching production  
@@ -645,3 +703,61 @@ deny[sprintf("Node OSS Can't contain any critical vulnerability '%d'", [input.NO
 | **Runtime Enforcement** | Policies evaluate real scan results, not just configuration. |
 | **Risk Mitigation** | High-severity issues are caught before deployment, reducing attack surface. |
 | **Compliance Automation** | Security policies are enforced consistently across all pipelines without manual oversight. |
+
+---
+
+## LES-8 — Lab 8: SBOM Generation and Enforcement (Custom Lab)
+
+**Objectives:** OBJ-5, OBJ-6
+
+## Overview
+In this lab, the user generates a Software Bill of Materials (SBOM) for application artifacts and enforces SBOM requirements in the pipeline.
+
+---
+
+## Walkthrough
+
+### Step 1: Generate and Enforce an SBOM
+> **Placeholder:** Add the detailed steps for configuring SBOM generation, defining enforcement requirements, and verifying the pipeline behavior.
+
+---
+
+## LES-9 — Lab 9: Analyze Development Metrics in Harness (Custom Lab)
+
+## Overview
+In this lab, the user analyzes development metrics from Harness to understand delivery performance and identify opportunities for improvement.
+
+---
+
+## Walkthrough
+
+### Step 1: Analyze Development Metrics
+> **Placeholder:** Add the detailed steps for accessing development metrics, interpreting the results, and identifying improvement opportunities.
+
+---
+
+## LES-10 — Lab 10: Integrate the Vulnerability Remediation Agent into the SDLC (Custom Lab)
+
+## Overview
+In this lab, the user integrates the Vulnerability Remediation Agent into the software development lifecycle to support vulnerability remediation workflows.
+
+---
+
+## Walkthrough
+
+### Step 1: Integrate the Vulnerability Remediation Agent
+> **Placeholder:** Add the detailed steps for configuring the Vulnerability Remediation Agent, integrating it into the SDLC, and validating the remediation workflow.
+
+---
+
+## LES-11 — Lab 11: Integrate Code Reviews and Quality Gates into the SDLC (Custom Lab)
+
+## Overview
+In this lab, the user integrates code reviews and quality gates into the software development lifecycle to enforce code quality requirements.
+
+---
+
+## Walkthrough
+
+### Step 1: Integrate Code Reviews and Quality Gates
+> **Placeholder:** Add the detailed steps for configuring code reviews, adding quality gates to the SDLC, and validating their enforcement.
