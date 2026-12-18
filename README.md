@@ -13,7 +13,6 @@ Use the agenda below to jump directly to a lesson. Complete the [lab pre-read](#
 | [LES-4](#les-4) | Lab 4: Continuous Deploy - Frontend | Standard lab | OBJ-3 |
 | [LES-5](#les-5) | Lab 5: Continuous Deploy - Backend | Standard lab | OBJ-4 |
 | [LES-6](#les-6) | Lab 6: Validate Release | Standard lab | OBJ-4 |
-| [LES-7](#les-7) | Lab 7: Governance / Policy as Code | Custom lab | Quality and compliance gates |
 | [LES-8](#les-8) | Lab 8: SBOM Generation and Enforcement | Custom lab | OBJ-5, OBJ-6 |
 | [LES-9](#les-9) | Lab 9: Analyze Development Metrics in Harness | Custom lab | Development metrics |
 | [LES-10](#les-10) | Lab 10: Integrate the Vulnerability Remediation Agent into the SDLC | Custom lab | Vulnerability remediation |
@@ -197,16 +196,16 @@ Navigate to the **Execution** tab and add the following steps.
 
 In this lab, the security team has implemented orchestration of **Fortify** and **OWASP** scans in reusable templates. Policies enforce the inclusion of these templates in all pipelines, ensuring security scans are always executed before deployment.
 
-> **Screenshot placeholder:** Build pipeline with the Fortify and OWASP security scanning steps.
+![](images/DevSecOpsPipeline.png)
 
 ### Walkthrough
 
 #### Step 1: Add the Fortify Security Scan
 
 1. In the existing pipeline, within the **Build** stage, **before** the **Push to DockerHub** step, click the **+** icon to add a new step.
-2. Select **Use Template**.
-
-> **Screenshot placeholder:** Selecting **Use Template** when adding a pipeline step.
+2. Select **Use Template**.  
+  
+![](images/AddFortifyScan.png)
 
 3. Select **DevX Fortify Scan** and configure the following value.
 
@@ -262,9 +261,194 @@ In this lab, you will build the Spring Boot sample application from its GitLab s
 
 ### Walkthrough
 
-#### Step 1: Build the Spring Boot Sample Application from GitLab
+#### Step 1: Create GitLab Connector
 
-> **Placeholder:** Add the detailed steps for connecting to GitLab, configuring the Spring Boot build, running tests, and publishing the application artifact.
+In this step, you create a custom GitLab connector to link Harness with a self-hosted or cloud-hosted GitLab instance.
+
+- Open the Project Settings (⚙ Icon) and select **Connectors**
+- Press **+ New Collector**
+- Select **GitLab**
+- Name the GitLab Connector <pre>`GitLab Demo Repo`</pre>
+- Select **Repository** and keep Connection Type on **HTTP**
+- Use the following Url as **GitLab Repository URL** <pre>`https://gitlab.com/oo.lab/workshop-8bb90885`</pre>
+- Press **Continue**  
+  
+The demo GitLab repository used in this lab is publicly accessible and does not require authentication. Because the connector configuration still requires credentials, enter dummy values for this lab.
+
+- Enter as **Username**  <pre>`dummy`</pre>
+- Use as **Password** the pre-configured <pre>dockerhub_password</pre>
+- Press **Continue**
+
+> [!TIP] 
+> Because we are using a public repository that requires no credentials, we enter dummy credentials in the connector configuration.
+  
+- Select **Connect through Harness Platform**
+- Press **Continue**
+
+> [!TIP] 
+> The Connect to the provider dialog lets you define how Harness accesses your GitLab instance. In this lab, we use a cloud-hosted GitLab instance that Harness can reach directly from the Harness Cloud, so we select Connect through Harness Platform.
+> To connect to a self-hosted GitLab instance that is not publicly reachable, select Connect through a Harness Delegate instead. In this case, Harness routes all communication with GitLab through the selected delegate, which allows you to use instances inside your own network.
+
+- Perform the Connection Test
+- Close the dialog with **Finish**
+
+#### Step 2: Disable Policy to continue with a custom lab
+> [!TIP] 
+> To complete this lab, disable the governance settings you configured earlier. Your lab user has permission to modify policy settings for demonstration purposes; in a real-world environment, only a small group of authorized users can do this.
+
+- Open the Project Settings (⚙ Icon) and select **Policies**
+- Select **Policy Sets** on the top right
+- Click on **our_username-policyet** 
+- Click on **Edit**
+- Don't do any changes on the Overview page, click on **Continue**
+- Select **Warn & continue** in the "What should happen if a policy fails"
+- Click on **Continue**
+- Click on **Finish**
+
+Repeat the steps for the second policy set **Workshop Pipeline Guardrails**.
+- Open the policy and 
+- Select **Warn & continue** in the "What should happen if a policy fails"
+
+
+#### Step 3: Build the Spring Boot Sample Application from GitLab
+
+In the next section, we create a pipeline for the GitLab repository and add evidence collection to it.
+
+- Click on **Pipelines** in the side menu and create a new pipeline with **+ Create a Pipeline**
+- Name the new pipeline <pre>`Spring-Boot-Basic from GitLab`</pre>
+- Click on **Start**
+- Add a **Build Stage**
+- Name the stage <pre>`Build`</pre>
+- Select **Third-party Git provider** as Git Provider
+- In the **Connector** section your are now able to select the created GitLab connector  <pre>GitLab Demo Repo</pre>
+- Finish the stage creation with **Set Up Stage**
+
+- In the **Infrastructure** section select <pre>Cloud</pre>
+- and press **Continue** at the end of the page
+
+#### Step 4: Create Restore dependencies step
+
+- Add a new **Run** step
+
+| Input | Value | Notes |
+| :--- | :--- | :--- |
+| Name | <pre>`Restore dependencies`</pre> | |
+| Command | <pre>`cd spring-boot-tutorial-basics && mvn -B dependency:go-offline`</pre>  | |
+
+- Expand the **Optional Configuration** and add
+
+| Input | Value | Notes |
+| :--- | :--- | :--- |
+| Registry Type | <pre>Third-Party Artifact Registry</pre> | |
+| Container Registry | <pre>dockerhub</prep> | |
+| Image | <pre>`maven:3-eclipse-temurin-25-noble`</pre> ||
+
+- Press **Apply Changes** in the top right
+
+#### Step 5: Create Build and Test step
+
+- Add a new **Run** step after the Restore dependencies step
+
+| Input | Value | Notes |
+| :--- | :--- | :--- |
+| Name | <pre>`Build and Test`</pre> | |
+| Command | <pre>`cd spring-boot-tutorial-basics && mvn -B clean org.jacoco:jacoco-maven-plugin:0.8.14:prepare-agent verify org.jacoco:jacoco-maven-plugin:0.8.14:report`</pre>  | |
+
+- Expand the **Optional Configuration** and add
+
+| Input | Value | Notes |
+| :--- | :--- | :--- |
+| Registry Type | <pre>Third-Party Artifact Registry</pre> | |
+| Container Registry | <pre>dockerhub</prep> | |
+| Image | <pre>`maven:3-eclipse-temurin-25-noble`</pre> ||
+
+- Press **Apply Changes** in the top right
+
+#### Step 6: First Pipeline Run
+- Click on **Run** to execute the pipeline. 
+- Enter as Branch Name <pre>`main`</pre>
+- Click on **Run Pipeline**
+
+
+#### Step 7: Review and Recongiure Pipeline Run
+Review the execution logs of each step. You will notice that the Restore dependencies step downloads the dependencies, and the Build and test step downloads them again. This is expected behavior because the two steps run in separate containers, and only the workspace folder `/harness` is shared between them. To make additional directories available across steps, configure Shared Paths in Harness.
+
+- Select the **Overview** tab in the pipeline
+- Under **Shared Paths** add the default dependency path <pre>`/root/.m2`</pre> 
+- **Save** the pipeline
+- Re-**run** the pipeline again
+
+
+#### Step 8: Collect Evidences
+During the pipeline run, the build tools generate information that Harness can collect. In the current run, the Policy Evaluation tab shows an overview of which policies were checked. Based on the `mvn` command, the Build and test step already produces a code coverage report and unit test results. Both can be added to Harness, so that all evidence is available in one place.
+
+For Unit Test Results:
+
+- Open the **Build and Test** Step
+- Expand **Optional Configuration**
+- Add a Reporting Path to <pre>`spring-boot-tutorial-basics/target/surefire-reports/*.xml`</pre>
+- Click on **Apply Changes** on the top right
+
+For Code Coverage Reports:
+
+- Create a new **Run** step after "Build and Test"
+
+| Input | Value | Notes |
+| :--- | :--- | :--- |
+| Name | <pre>`Coverage summary`</pre> | |
+| Command | Use Code Snipped below | |
+
+```bash
+# Upload Report to Harness
+cd spring-boot-tutorial-basics
+hcli cov upload --file target/site/jacoco/jacoco.xml
+
+# JaCoCo csv columns: GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,...
+RESULT=$(awk -F, 'NR>1 {m+=$4; c+=$5} END {
+  if (m+c == 0) { print "0.0 0/0"; exit }
+  printf "%.1f %d/%d\n", 100*c/(m+c), c, m+c
+}' target/site/jacoco/jacoco.csv)
+
+COVERAGE_PERCENT=$(echo "$RESULT" | cut -d' ' -f1)
+COVERAGE_DETAIL=$(echo "$RESULT" | cut -d' ' -f2)
+
+export COVERAGE_PERCENT
+export COVERAGE_DETAIL
+echo "Instruction coverage: ${COVERAGE_PERCENT}% (${COVERAGE_DETAIL})"
+```
+
+- Expand the **Optional Configuration** and add
+
+| Input | Value | Notes |
+| :--- | :--- | :--- |
+| Registry Type | <pre>Third-Party Artifact Registry</pre> | |
+| Container Registry | <pre>dockerhub</prep> | |
+| Image | <pre>`maven:3-eclipse-temurin-25-noble`</pre> ||
+
+- Press **Apply Changes** in the top right
+- **Save** the pipeline
+
+> [!TIP]
+> At runtime, Harness injects tools into the container. One of them is `hcli`, the Harness CLI, which you can use to interact with Harness, for example to upload files.
+
+- Re-**run** the Pipeline
+- After execution, check the **Test** and **Coverage** tab
+
+
+#### Step 9: Add Code Scanner to the pipeline
+
+- Add a new Step
+- Select **Semgrep**
+
+ Input | Value | Notes |
+| :--- | :--- | :--- |
+| Name | <pre>`Semgrep`</pre> | |
+
+- Click **Apply Changes**
+- **Save** the pipeline
+- Re-**run** the pipeline
+- Check the results in the Vulnerability tab after execution
+
 
 [↑ Back to workshop agenda](#workshop-agenda)
 
@@ -283,7 +467,7 @@ In this lab, you will build the Spring Boot sample application from its GitLab s
 
 ### Overview
 
-In this lab, you will extend the existing pipeline to take the artifact built in the CI/Build stage and deploy it to a Kubernetes environment using a rolling deployment strategy.
+In this lab, you will extend the existing `workshop` pipeline to take the artifact built in the CI/Build stage and deploy it to a Kubernetes environment using a rolling deployment strategy.
 
 ### Walkthrough
 
@@ -441,7 +625,6 @@ The target infrastructure has been pre-created and was used in the previous stag
 
 <img width="1692" height="302" alt="The lab_endpoint project variable" src="https://github.com/user-attachments/assets/5a215845-eadc-479d-9c81-5185bf039243" />
 
-> **Screenshot placeholder:** Sample application showing the canary release after selecting **Check Release**.
 
 #### Step 6: Replace Manual Approval with Continuous Verification
 
@@ -509,14 +692,7 @@ In this lab, you will validate canary deployments by observing traffic distribut
 2. Validate the outcome of the verification step.
 3. Observe how Harness automatically evaluates metrics during the canary phase.
 
-> **Screenshot placeholder:** Pipeline execution showing the outcome of the verification step.
 
-> **Screenshot placeholder:** Metrics evaluated by Harness during canary verification.
-
-### Bonus Activities
-
-- If verification fails, Harness defaults to manual intervention. Decide what happens next: rollback, ignore, or another action.
-- Add a canary rollout from 10% to 50% traffic and observe how this impacts traffic distribution.
 
 ### Value Callouts
 
@@ -547,172 +723,130 @@ In this lab, you will create and apply policies as code to enable governance and
 
 ### Walkthrough
 
-#### Step 1: Implement Quality and Compliance Gates
+To use data on demand in a pipeline, for example to define a quality gate, the policy engine can evaluate it during execution. For this, the data must be available in the Output tab of an executed step, such as the COVERAGE_PERCENT output variable from the previous step.
 
-> **Placeholder:** Add the detailed steps for implementing and validating quality and compliance gates in the pipeline.
+#### Step 1: Create Policy for ondemand data (Code Coverage)
 
-#### Step 2: Create a Policy to Require Approvals
+- Open the Project Settings (⚙ Icon) and select **Policies**
+- Select **Policies ** on the top right
+- Click **+ New Policy**
+- Name the policy <pre>`Code Coverage above 70`</pre>
+- Copy the following code in the policy:
 
-##### Create the Policy
-
-1. From the secondary menu, select **Project Settings**.
-2. Under **Security & Governance**, select **Policies**.
-3. Click **New Policy**.
-4. Enter the following policy name.
-
-| Input | Value | Notes |
-| :--- | :--- | :--- |
-| Policy Name | <pre>`Production Approvals`</pre> | |
-
-5. Click **Apply**.
-6. From the suggested list, select **Pipeline - Approval** and click **Use This Sample**.
-7. Click **Save**.
-
-##### Create and Enable the Policy Set
-
-1. Click **Policy Sets**.
-2. Click **New Policy Set**.
-3. Configure the following values.
-
-| Input | Value | Notes |
-| :--- | :--- | :--- |
-| Policy Set Name | <pre>`Production Policies`</pre> | |
-| Entity Type | Pipeline | |
-| Trigger Event | On Run | |
-| Failure Strategy | Error & exit | |
-
-4. Click **Continue**.
-5. Click **+ Add Policy**.
-6. Select **Production Approvals**.
-7. Select **Error & Exit** for the failure strategy.
-8. Click **Apply**.
-9. Click **Finish**.
-10. Toggle **Enabled** for the policy set.
-
-#### Step 3: Test the Policy
-
-1. Open your pipeline.
-2. Try to run the pipeline and note the failure due to the lack of an approval stage.
-3. Click **Save** and note the failure due to the lack of an approval stage.
-
-#### Step 4: Add Approval Steps to Satisfy the Policy
-
-##### Frontend Stage
-
-1. Open the pipeline in edit mode and navigate to the **frontend** stage.
-2. Before the rolling deployment step, add a **Harness Approval** step with the following values.
-
-| Input | Value | Notes |
-| :--- | :--- | :--- |
-| Step Name | <pre>`Approval`</pre> | |
-| Type of Approval | Harness Approval | |
-| User Groups | All Project Users | |
-
-3. Click **Apply Changes**.
-
-##### Backend Stage
-
-1. Navigate to the **backend** stage.
-2. Before the canary deployment block, add a **Harness Approval** step with the same configuration.
-3. Click **Save** and note that the save succeeds without any policy failure.
-
-### Value Callouts
-
-| Aspect | Description |
-| :--- | :--- |
-| **Guardrails, Not Roadblocks** | Policies surface issues early without slowing down developers who follow best practices. |
-| **Policy-as-Code** | Governance is defined in code and version-controlled—just like everything else. |
-| **Scalable Compliance** | Teams can move fast while meeting security and audit requirements at scale. |
-
-[↑ Back to workshop agenda](#workshop-agenda)
-
----
-
-<a id="optional-critical-cves"></a>
-## Optional Advanced Exercise: Block Critical CVEs
-
-This exercise extends [LES-7 — Lab 7: Governance / Policy as Code](#les-7) with runtime enforcement based on vulnerability scan results.
-
-### Key Outcomes
-
-- Block critical CVEs from reaching production.
-- Enforce security policies during runtime.
-
-### Overview
-
-In this exercise, you will create an advanced policy that blocks deployments when critical vulnerabilities are detected by security scanners such as OWASP.
-
-### Walkthrough
-
-#### Step 1: Create a Policy to Block Critical CVEs
-
-1. From the secondary menu, select **Project Settings**.
-2. Select **Policies**.
-3. Click the **Policies** tab.
-4. Click **+ New Policy** and configure the following value.
-
-| Input | Value | Notes |
-| :--- | :--- | :--- |
-| Name | <pre>`Runtime OWASP CVEs`</pre> | |
-
-5. Click **Apply**.
-6. Set the REGO policy to the following and click **Save**.
-
-```opa
+```rego
 package pipeline_environment
-deny[sprintf("Node OSS Can't contain any critical vulnerability '%d'", [input.NODE_OSS_CRITICAL_COUNT])] {
-   input.NODE_OSS_CRITICAL_COUNT != 0
+
+ deny[msg] {
+    coverage := to_number(input.codecoverage)
+    coverage < 70
+    msg := sprintf("Code coverage %.2f%% is below the required minimum of 70%%", [coverage])
 }
 ```
 
-#### Step 2: Create a Policy Set
+- To validate the policy, copy following input value in the **Testing Terminal**
 
-1. Select the **Policy Sets** tab.
-2. Click **+ New Policy Set** and configure the following values.
+```json
+{ "codecoverage": 55.0 }
+```
+- Click on **Test**
+- Click on **Save**
+
+![](images/CodeCoverageOPATest.png)
+
+#### Step 2: Create a second Policy to Block Critical CVEs
+- Click **+ New Policy**
+- Name the policy <pre>`Block Critical CVEs`</pre>
+- Copy the following code in the policy:
+
+```rego
+package pipeline_environment
+
+deny[sprintf("Pipeline can't contain any critical vulnerability '%d'", [input.criticalcount])] {  
+   input.criticalcount != 0
+}
+```
+
+#### Step 3: Create a Policy Sets to define the Quality Gate
+- Select **Policy Sets**
+- Click on **+ New Policy Set**
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | <pre>`Criticals Not Allowed`</pre> | |
-| Entity Type | Custom | |
-| Event Evaluation | On Step | |
-| Policy to Evaluate | Runtime OWASP CVEs | |
+| Name| <pre>`Quality Gate`</pre> | |
+| Entity Type | <pre>Custom</pre>
+| On what event should the policy set be evaluated | <pre>On Step | |
 
-3. Click **Apply**.
-4. Click **Finish**.
-5. Toggle **Enforced**.
+- Click on **Continue**
+- Click on **Add Policy**
+- Select **Block Critical CVEs** and **Code Coverage above 70**
+- Ensure that **Error and exit** is selcted for both policies
+- Click on **Apply**
+- Click on **Finish**
+- *Enable* the new Policy Set
 
-#### Step 3: Add the Policy to the Pipeline
 
-1. Open your pipeline.
-2. Go to a previous execution and copy the **CRITICAL** output variable from the OWASP step.
 
-> **Screenshot placeholder:** Copying the **CRITICAL** output variable from an OWASP step execution.
+#### Step 1: Preparing Pipeline for Quality Gates
 
-3. Select the **frontend** stage.
-4. Before the **Rollout Deployment** Step Group, add a **Policy** step with the following values.
+> [!TIP]
+> We contine the execeries with our `Spring-Boot-Basic from GitLab` pipeline. 
+
+- Open the **Coverage summary** step
+- Expand **Optional Configuration**
+- Add the following value into the **Output Variables**: <pre>`COVERAGE_PERCENT`</pre>
+
+- Press **Apply Changes**
+- **Save** the pipeline
+- Re-**run** the pipeline
+
+#### Step 2: Access ondemand data
+In the execution summary of the executed pipeline go to the **Coverage summary** step.
+
+![](images/OutputCoverageSummary.png)
+
+- Click on the **Copy Icon** of the Output Variabiles COVERAGE_PERCENT
+- You can use the following expression to reference the result anywhere in the Harness pipeline and reuse it. The expression has this format: <pre>`<+pipeline.stages.Build.spec.execution.steps.Coverage_summary.output.outputVariables.COVERAGE_PERCENT>`</pre>
+
+#### Step 4: Add an Quality Gate and Approval
+
+Create a new *Stage* in your `Spring-Boot-Basic from GitLab` pipeline
+
+- Add Stage
+- Select **Approval**
+- Name the stage <pre>`Quality Gate`</pre>
+- Select `Harness Approval``
+- Press **Set Up Stage**
+
+- Add **before* the Approval step a *Policy* step
 
 | Input | Value | Notes |
 | :--- | :--- | :--- |
-| Name | <pre>`Policy - No Critical CVEs`</pre> | |
-| Entity Type | Custom | |
-| Policy Set | Criticals Not Allowed | Make sure to select the **Project** tab. |
-| Payload | <pre>`{"NODE_OSS_CRITICAL_COUNT": <variable>}`</pre> | Set the field type to **Expression**, then replace `<variable>` with the OWASP output variable CRITICAL path. |
+| Name | <pre>`Quality Gate`</pre> | |
+| Entity Type | <pre>Custom</pre> | |
+| Policy Set | <pre>Quality Gate</pre>
+| Payload | Add the content below ||
 
-5. Click **Apply Changes**.
+```json
+{
+    "codecoverage": <+pipeline.stages.Build.spec.execution.steps.Coverage_summary.output.outputVariables.COVERAGE_PERCENT>,
+    "criticalcount": <+pipeline.stages.Build.spec.execution.steps.Semgrep.output.outputVariables.CRITICAL>
+}
+```
 
-#### Step 4: Test the Policy
+- Press **Apply Changes**
 
-1. Save and execute the pipeline.
-2. Note that the pipeline fails at the policy evaluation step due to critical vulnerabilities found by OWASP.
+- Open **Approval Step**
+- Under Approvers > User Group select **All Project Users** (select Project)
+- Switch to **Advanced Tab** of the Manual Approval Settings
+- Under **Conditional Execution** select **If the previous step fails**
+- Click on **Apply Changes**
+- **Save** the pipeline
+- Re-**run** the pipeline
 
-### Value Callouts
 
-| Aspect | Description |
-| :--- | :--- |
-| **Security by Default** | Critical vulnerabilities are automatically blocked from production. |
-| **Runtime Enforcement** | Policies evaluate real scan results, not just configuration. |
-| **Risk Mitigation** | High-severity issues are caught before deployment, reducing attack surface. |
-| **Compliance Automation** | Security policies are enforced consistently across all pipelines without manual oversight. |
+> [!TIP]
+> The pipeline pauses and waits for approval because the code coverage is below the required threshold, which triggers a manual approval. With code coverage above the threshold, the pipeline continues with the next steps (TBD) automatically.
+
 
 [↑ Back to workshop agenda](#workshop-agenda)
 
@@ -729,9 +863,31 @@ In this lab, you will generate a Software Bill of Materials (SBOM) for applicati
 
 ### Walkthrough
 
+> [!TIP]
+> Continue the lab with your `workshop` pipeline
+
 #### Step 1: Generate and Enforce an SBOM
 
-> **Placeholder:** Add the detailed steps for configuring SBOM generation, defining enforcement requirements, and verifying the pipeline behavior.
+- Add a new Step after the `OWASP` step into your Build stage
+- Select **SBOM Orchestration**
+- Configure the SBOM Orchestration with this values
+
+| Input | Value | Notes |
+| :--- | :--- | :--- |
+| Name | <pre>`SBOM Orchestration`</pre> | |
+| Source | <pre>Third-Party</pre> | |
+| Container Registry | <pre>dockerhub</pre> | |
+| Image | <pre>`nikpap/harness-workshop:<+variable.username>-<+pipeline.sequenceId>`</pre> | |
+| Attest with Keyless > OIDC Provider | <pre>Harness</pre> | |
+
+- Click on **Apply Changes**
+- **Save** the Pipeline
+- **Run** the Pipeline
+
+
+> [!TIP]
+> Once the run has finished, the Supply Chain tab shows the SBOM (Software Bill of Materials) details. As with the earlier policies, you can use this data to define additional policy gates in the pipeline.
+
 
 [↑ Back to workshop agenda](#workshop-agenda)
 
