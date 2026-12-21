@@ -16,7 +16,7 @@ Use the agenda below to jump directly to a lesson. Complete the [lab pre-read](#
 | [LES-8](#les-8) | Lab 8: SBOM Generation and Enforcement | Custom lab | OBJ-5, OBJ-6 |
 | [LES-9](#les-9) | Lab 9: Analyze Development Metrics in Harness | Custom lab | Development metrics |
 | [LES-10](#les-10) | Lab 10: Integrate the Vulnerability Remediation Agent into the SDLC | Custom lab | Vulnerability remediation |
-| [LES-11](#les-11) | Lab 11: Integrate Code Reviews and Quality Gates into the SDLC | Custom lab | Code reviews and quality gates |
+
 
 **Additional resources:** [Lab pre-read](#lab-pre-read) · [Optional advanced exercise: Block Critical CVEs](#optional-critical-cves)
 
@@ -904,9 +904,24 @@ In this lab, you will analyze development metrics from Harness to understand del
 
 ### Walkthrough
 
-#### Step 1: Analyze Development Metrics
+#### Step 1: Analyze Development Metrics - Overview
+- Go to Continuos Delivery and GitOps 
+   - Deployments Health
+   - Services
+   - Failed Deployment / Active Deployments
 
-> **Placeholder:** Add the detailed steps for accessing development metrics, interpreting the results, and identifying improvement opportunities.
+#### Step 2: Artifact view via Environment or Service
+- Go to Environments
+   - Click on **prod** 
+- Got to service
+   - Click on **backend**
+
+#### Step 3: Dashboards
+- Open Harness Dashboards (Click on 9-dots, select Dashboards)
+- Search for **CD & GitOps Usage Analytics**
+
+> [!TIP]
+> The lab covers only the analysis of deployments. The Harness platform offers a dedicated module for ingesting DORA metrics and performing deeper analysis.
 
 [↑ Back to workshop agenda](#workshop-agenda)
 
@@ -929,21 +944,4 @@ In this lab, you will integrate the Vulnerability Remediation Agent into the sof
 
 [↑ Back to workshop agenda](#workshop-agenda)
 
----
 
-<a id="les-11"></a>
-## LES-11 — Lab 11: Integrate Code Reviews and Quality Gates into the SDLC
-
-**Format:** Custom lab
-
-### Overview
-
-In this lab, you will integrate code reviews and quality gates into the software development lifecycle to enforce code quality requirements.
-
-### Walkthrough
-
-#### Step 1: Integrate Code Reviews and Quality Gates
-
-> **Placeholder:** Add the detailed steps for configuring code reviews, adding quality gates to the SDLC, and validating their enforcement.
-
-[↑ Back to workshop agenda](#workshop-agenda)
